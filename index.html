@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Drupe Coffee & Stuff — Bahçelievler, Ankara</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+  <style>
+    /* ══ TOKENS ══════════════════════════════════════════════════════ */
+    :root {
+      --espresso:   #150b05;
+      --roast:      #261409;
+      --bark:       #3d2210;
+      --terracotta: #b34e28;
+      --amber:      #c98b3a;
+      --gold:       #e0a84a;
+      --cream:      #f5ead8;
+      --parchment:  #ede0c8;
+      --fog:        #f9f3ea;
+      --muted:      #7a6252;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'Jost', sans-serif;
+      --ease: cubic-bezier(.25,.46,.45,.94);
+      --gap: clamp(5rem, 9vw, 10rem);
+    }
+
+    /* ══ RESET ═══════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      background: var(--espresso);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.75;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: none; border: none; background: none; font-family: inherit; }
+
+    /* ══ CURSOR ══════════════════════════════════════════════════════ */
+    #cursor-dot {
+      position: fixed; z-index: 9999;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: width .2s var(--ease), height .2s var(--ease), background .2s;
+      mix-blend-mode: exclusion;
+    }
+    #cursor-ring {
+      position: fixed; z-index: 9998;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,139,58,.5);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: width .35s var(--ease), height .35s var(--ease), border-color .3s;
+    }
+    body.hovering #cursor-dot { width: 12px; height: 12px; background: var(--terracotta); }
+    body.hovering #cursor-ring { width: 52px; height: 52px; border-color: var(--amber); }
+    body.clicking #cursor-dot { width: 6px; height: 6px; }
+
+    /* ══ SCROLLBAR ═══════════════════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--espresso); }
+    ::-webkit-scrollbar-thumb { background: var(--amber); border-radius: 2px; }
+
+    /* ══ PROGRESS BAR ════════════════════════════════════════════════ */
+    #progress {
+      position: fixed; top: 0; left: 0; z-index: 200;
+      height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--terracotta), var(--amber));
+      transition: width .1s linear;
+    }
+
+    /* ══ NAV ══════════════════════════════════════════════════════════ */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.6rem 5vw;
+      transition: background .5s var(--ease), padding .4s var(--ease), transform .4s var(--ease);
+    }
+    #nav.scrolled { background: rgba(21,11,5,.95); backdrop-filter: blur(16px); padding: 1rem 5vw; }
+    #nav.hidden { transform: translateY(-100%); }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.2rem; font-weight: 400; letter-spacing: .05em;
+    }
+    .nav-logo em { color: var(--amber); font-style: italic; }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(245,234,216,.65);
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--amber);
+      transition: width .3s var(--ease);
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--cream); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .nav-cta {
+      font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+      border: 1px solid rgba(201,139,58,.5); color: var(--amber);
+      padding: .5rem 1.4rem; border-radius: 2px;
+      transition: background .25s, border-color .25s, color .25s;
+      display: inline-block;
+    }
+    .nav-cta:hover { background: var(--amber); color: var(--espresso); border-color: var(--amber); }
+
+    /* ══ HERO ════════════════════════════════════════════════════════ */
+    #hero {
+      position: relative; min-height: 100svh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 5vw 10rem; overflow: hidden;
+      background: var(--espresso);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 75% 50%, rgba(184,92,52,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 50% at 20% 80%, rgba(201,139,58,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    /* Noise grain */
+    .hero-grain {
+      position: absolute; inset: 0; pointer-events: none; opacity: .04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    /* Decorative rings */
+    .deco-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(201,139,58,.07); pointer-events: none;
+    }
+    .dr-1 { width: 700px; height: 700px; top: -200px; right: -150px; }
+    .dr-2 { width: 400px; height: 400px; bottom: -100px; left: -80px; border-color: rgba(184,92,52,.06); }
+    .dr-3 { width: 220px; height: 220px; top: 25%; left: 20%; border-color: rgba(201,139,58,.05); }
+
+    /* CSS Cup art */
+    .hero-cup-wrap {
+      position: absolute; right: 8vw; top: 50%; transform: translateY(-50%);
+      opacity: .12; pointer-events: none;
+    }
+    .hcup { position: relative; }
+    .hcup-body {
+      width: 200px; height: 145px;
+      border: 1.5px solid rgba(201,139,58,.6);
+      border-radius: 8px 8px 48px 48px;
+      background: linear-gradient(160deg, rgba(74,44,26,.3) 0%, rgba(21,11,5,.6) 100%);
+      position: relative;
+    }
+    .hcup-handle {
+      position: absolute; right: -36px; top: 22px;
+      width: 36px; height: 60px;
+      border: 1.5px solid rgba(201,139,58,.6);
+      border-left: none; border-radius: 0 44px 44px 0;
+    }
+    .hcup-saucer {
+      width: 250px; height: 16px;
+      background: linear-gradient(90deg, transparent, rgba(201,139,58,.3), transparent);
+      border-radius: 50%; margin: 0 auto; margin-top: -4px;
+    }
+    .hcup-steam { position: absolute; top: -70px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; }
+    .steam {
+      width: 2px; border-radius: 4px;
+      background: linear-gradient(to top, rgba(201,139,58,.7), transparent);
+      animation: st 3s ease-in-out infinite;
+    }
+    .steam:nth-child(1) { height: 55px; }
+    .steam:nth-child(2) { height: 72px; animation-delay: .7s; }
+    .steam:nth-child(3) { height: 48px; animation-delay: 1.4s; }
+    @keyframes st {
+      0%, 100% { opacity: .5; transform: scaleX(1) translateY(0); }
+      50% { opacity: .15; transform: scaleX(1.5) translateY(-10px); }
+    }
+    .hcup-liquid {
+      position: absolute; top: 18px; left: 18px; right: 18px; height: 76px;
+      background: radial-gradient(ellipse at 35% 35%, rgba(201,139,58,.5) 0%, rgba(21,11,5,.8) 65%);
+      border-radius: 4px 4px 12px 12px;
+    }
+
+    /* Hero text */
+    .hero-eyebrow {
+      font-size: .7rem; letter-spacing: .35em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 2rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: block; width: 40px; height: 1px; background: var(--amber);
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(3.2rem, 9vw, 9rem);
+      font-weight: 300; line-height: .95;
+      letter-spacing: -.02em;
+      overflow: hidden;
+    }
+    .hero-title .line { display: block; overflow: hidden; }
+    .hero-title .line-inner { display: block; transform: translateY(110%); }
+    .hero-title em { font-style: italic; color: var(--amber); }
+    .hero-sub {
+      margin-top: 2rem; max-width: 500px;
+      font-size: 1.05rem; color: rgba(245,234,216,.6);
+      font-weight: 300; line-height: 1.8;
+      opacity: 0; transform: translateY(20px);
+    }
+    .hero-actions {
+      margin-top: 2.5rem;
+      display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+      opacity: 0; transform: translateY(20px);
+    }
+    .btn-primary {
+      background: var(--terracotta); color: var(--cream);
+      padding: .9rem 2.4rem; font-size: .75rem;
+      letter-spacing: .2em; text-transform: uppercase;
+      border-radius: 2px; display: inline-block;
+      transition: background .3s var(--ease), transform .2s;
+    }
+    .btn-primary:hover { background: var(--amber); transform: translateY(-3px); }
+    .btn-ghost {
+      border: 1px solid rgba(245,234,216,.25); color: var(--cream);
+      padding: .9rem 2.4rem; font-size: .75rem;
+      letter-spacing: .2em; text-transform: uppercase;
+      border-radius: 2px; display: inline-block;
+      transition: border-color .3s, transform .2s, background .3s;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-3px); }
+    .hero-meta {
+      position: absolute; bottom: 2.8rem; left: 5vw; right: 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(201,139,58,.12); padding-top: 1.2rem;
+      opacity: 0; transform: translateY(10px);
+    }
+    .hero-meta-item {
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+    }
+    .hero-scroll-line {
+      display: flex; align-items: center; gap: .8rem;
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+    }
+    .scroll-anim-line {
+      width: 40px; height: 1px;
+      background: linear-gradient(90deg, var(--amber), transparent);
+      transform-origin: left;
+      animation: expand 2s ease-in-out infinite;
+    }
+    @keyframes expand {
+      0%, 100% { transform: scaleX(1); opacity: .4; }
+      50% { transform: scaleX(1.4); opacity: 1; }
+    }
+
+    /* ══ SHARED ══════════════════════════════════════════════════════ */
+    section { padding: var(--gap) 5vw; }
+    .section-tag {
+      font-size: .68rem; letter-spacing: .32em; text-transform: uppercase;
+      color: var(--amber); margin-bottom: 1rem; display: flex;
+      align-items: center; gap: .8rem;
+    }
+    .section-tag::before { content: ''; display: block; width: 28px; height: 1px; background: var(--amber); }
+    .section-heading {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 5vw, 4.5rem);
+      font-weight: 300; line-height: 1.08;
+      letter-spacing: -.015em;
+    }
+    .section-heading em { font-style: italic; color: var(--amber); }
+    .divider { width: 48px; height: 1px; background: var(--amber); margin: 1.6rem 0 2rem; }
+    .reveal-up { opacity: 0; transform: translateY(40px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+    .reveal-up.visible { opacity: 1; transform: none; }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+    .reveal-left.visible { opacity: 1; transform: none; }
+
+    /* ══ TICKER ══════════════════════════════════════════════════════ */
+    .ticker-wrap {
+      background: var(--terracotta);
+      padding: 1rem 0; overflow: hidden;
+      white-space: nowrap;
+      position: relative; z-index: 2;
+    }
+    .ticker-inner { display: inline-flex; gap: 0; animation: tick 22s linear infinite; }
+    .ticker-item {
+      font-size: .72rem; letter-spacing: .25em; text-transform: uppercase;
+      color: var(--cream); padding: 0 2.5rem; display: inline-flex; align-items: center; gap: 2.5rem;
+    }
+    .ticker-item::after { content: '✦'; color: rgba(255,255,255,.4); }
+    @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ══ ABOUT ═══════════════════════════════════════════════════════ */
+    #about {
+      background: var(--roast);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8vw; align-items: center;
+    }
+    .about-img-stack { position: relative; height: 580px; }
+    .aimg {
+      position: absolute; border-radius: 4px; overflow: hidden;
+    }
+    .aimg-main {
+      width: 72%; height: 420px; bottom: 0; left: 0;
+      background:
+        radial-gradient(ellipse at 35% 40%, rgba(201,139,58,.4) 0%, transparent 55%),
+        linear-gradient(145deg, #3b1f12 0%, #150b05 100%);
+      border: 1px solid rgba(201,139,58,.2);
+    }
+    .aimg-accent {
+      width: 52%; height: 240px; top: 0; right: 0;
+      background:
+        radial-gradient(ellipse at 70% 30%, rgba(184,92,52,.5) 0%, transparent 60%),
+        linear-gradient(200deg, #4a2c1a 0%, #261409 100%);
+      border: 1px solid rgba(184,92,52,.2);
+    }
+    .aimg-label {
+      position: absolute; bottom: 1.2rem; left: 1.2rem;
+      font-size: .62rem; letter-spacing: .22em; text-transform: uppercase;
+      color: rgba(201,139,58,.55);
+    }
+    .aimg-icon {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-size: 4rem; opacity: .1;
+    }
+    .about-quote {
+      position: absolute; bottom: 2rem; right: -1rem;
+      background: var(--bark); border: 1px solid rgba(201,139,58,.2);
+      padding: 1.4rem 1.8rem;
+      max-width: 260px;
+      border-radius: 3px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+    .about-quote p {
+      font-family: var(--serif); font-size: 1.05rem; font-style: italic;
+      color: var(--amber); line-height: 1.4;
+    }
+    .about-quote cite { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: .5rem; display: block; }
+    .about-text p { color: rgba(245,234,216,.72); margin-bottom: 1.5rem; font-size: 1rem; }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem; margin-top: 3rem; padding-top: 2.5rem;
+      border-top: 1px solid rgba(201,139,58,.18);
+    }
+    .stat-num {
+      font-family: var(--serif); font-size: 3rem; font-weight: 300;
+      color: var(--amber); line-height: 1;
+    }
+    .stat-label { font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: .4rem; }
+
+    /* ══ MENU ════════════════════════════════════════════════════════ */
+    #menu { background: var(--espresso); }
+    .menu-header { max-width: 600px; margin-bottom: 2.5rem; }
+    /* Filter tabs */
+    .menu-tabs {
+      display: flex; gap: .5rem; margin-bottom: 3rem;
+      border-bottom: 1px solid rgba(201,139,58,.15); padding-bottom: 0;
+    }
+    .tab-btn {
+      font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--muted); padding: .6rem 1.4rem .8rem;
+      position: relative; border-bottom: 2px solid transparent;
+      transition: color .25s;
+    }
+    .tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+    .tab-btn:hover { color: var(--cream); }
+    .menu-panel { display: none; }
+    .menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 2px; }
+    .menu-item {
+      background: var(--roast); padding: 2.2rem 2rem;
+      border: 1px solid rgba(201,139,58,.07);
+      position: relative; overflow: hidden;
+      transition: background .3s, transform .3s var(--ease);
+    }
+    .menu-item::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%; background: var(--terracotta);
+      transform: scaleY(0); transform-origin: bottom;
+      transition: transform .4s var(--ease);
+    }
+    .menu-item::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at center, rgba(201,139,58,.05) 0%, transparent 70%);
+      opacity: 0; transition: opacity .4s;
+    }
+    .menu-item:hover { background: #2d1a0e; transform: translateY(-2px); }
+    .menu-item:hover::before { transform: scaleY(1); }
+    .menu-item:hover::after { opacity: 1; }
+    .menu-cat { font-size: .62rem; letter-spacing: .28em; text-transform: uppercase; color: var(--terracotta); margin-bottom: .6rem; }
+    .menu-name { font-family: var(--serif); font-size: 1.7rem; font-weight: 400; color: var(--cream); line-height: 1.15; }
+    .menu-desc { font-size: .875rem; color: var(--muted); margin-top: .7rem; line-height: 1.7; max-width: 320px; }
+    .menu-price { position: absolute; top: 2rem; right: 2rem; font-family: var(--serif); font-size: 1.15rem; color: var(--amber); font-style: italic; }
+    .menu-featured {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(61,34,16,.9) 0%, rgba(21,11,5,1) 100%);
+      display: flex; align-items: center; gap: 3rem; padding: 3rem;
+      border: 1px solid rgba(201,139,58,.12);
+    }
+    .menu-featured .menu-name { font-size: 2.4rem; }
+    .menu-featured-badge {
+      flex-shrink: 0; width: 88px; height: 88px;
+      border: 1px solid var(--amber); border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: .6rem; letter-spacing: .15em; text-transform: uppercase;
+      color: var(--amber); text-align: center; line-height: 1.6;
+    }
+
+    /* ══ INSTAGRAM / GALLERY ══════════════════════════════════════════ */
+    #gallery { background: var(--bark); padding: var(--gap) 0; }
+    .gallery-header {
+      padding: 0 5vw; margin-bottom: 3rem;
+      display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+    }
+    /* Instagram embed grid */
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      padding: 0 5vw;
+    }
+    .ig-cell {
+      min-height: 400px;
+      display: flex; flex-direction: column;
+    }
+    .ig-cell .instagram-media {
+      flex: 1; min-width: 100% !important; margin: 0 !important;
+    }
+    /* Atmosphere tiles between real embeds */
+    .ig-tile {
+      min-height: 400px; position: relative; overflow: hidden;
+      border-radius: 3px; cursor: none;
+      display: flex; align-items: flex-end; padding: 1.5rem;
+      transition: transform .4s var(--ease);
+    }
+    .ig-tile:hover { transform: scale(.98); }
+    .gt-a {
+      background:
+        radial-gradient(ellipse at 35% 45%, rgba(201,139,58,.55) 0%, rgba(43,24,16,1) 65%),
+        linear-gradient(160deg,#3b1f12,#150b05);
+    }
+    .gt-b {
+      background:
+        radial-gradient(circle at 70% 30%, rgba(184,92,52,.65) 0%, rgba(26,15,10,1) 70%);
+    }
+    .gt-c {
+      background:
+        linear-gradient(200deg, #4a2c1a 0%, #261409 80%),
+        radial-gradient(circle at 50% 60%, rgba(201,139,58,.3) 0%, transparent 60%);
+    }
+    .ig-tile-label {
+      font-size: .65rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(245,234,216,.4);
+      position: absolute; bottom: 1.2rem; left: 1.2rem;
+    }
+    .ig-tile-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 4rem; opacity: .12; }
+    /* Swiper strip below */
+    .gallery-swiper-wrap { padding: 3rem 5vw 0; }
+    .gallery-swiper-wrap .swiper { overflow: visible; }
+    .gallery-swiper-wrap .swiper-slide {
+      width: 320px; height: 220px;
+      border-radius: 4px; overflow: hidden;
+      position: relative;
+    }
+    .swiper-tile {
+      width: 100%; height: 100%;
+      position: relative; overflow: hidden;
+      transition: transform .4s var(--ease);
+    }
+    .swiper-slide:hover .swiper-tile { transform: scale(1.04); }
+    .st-1 { background: radial-gradient(ellipse at 40% 40%, rgba(201,139,58,.5) 0%, rgba(43,24,16,1) 65%); }
+    .st-2 { background: radial-gradient(circle at 60% 35%, rgba(184,92,52,.6) 0%, rgba(26,15,10,1) 70%); }
+    .st-3 { background: linear-gradient(135deg, #4a2c1a 0%, #150b05 80%); }
+    .st-4 { background: radial-gradient(ellipse at 30% 70%, rgba(201,139,58,.4) 0%, rgba(43,24,16,1) 60%); }
+    .st-5 { background: linear-gradient(200deg, rgba(184,92,52,.3) 0%, rgba(21,11,5,1) 70%); }
+    .swiper-tile-label {
+      position: absolute; bottom: 1rem; left: 1rem;
+      font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(245,234,216,.4);
+    }
+    .swiper-tile-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 3rem; opacity: .13; }
+    /* Custom swiper nav */
+    .swiper-btns { display: flex; gap: .8rem; align-items: center; margin-top: 1.5rem; padding: 0 5vw; }
+    .sw-btn {
+      width: 44px; height: 44px; border: 1px solid rgba(201,139,58,.3);
+      border-radius: 2px; display: grid; place-items: center;
+      color: var(--amber); font-size: 1.1rem;
+      transition: background .25s, border-color .25s;
+    }
+    .sw-btn:hover { background: rgba(201,139,58,.12); border-color: var(--amber); }
+    .sw-fraction { font-size: .72rem; letter-spacing: .15em; color: var(--muted); margin-left: .5rem; }
+
+    /* ══ EVENTS ══════════════════════════════════════════════════════ */
+    #events { background: var(--espresso); }
+    .events-wrap { max-width: 900px; }
+    .events-intro { color: var(--muted); max-width: 500px; margin-top: .5rem; font-size: 1rem; line-height: 1.8; }
+    .event-list { margin-top: 3.5rem; display: flex; flex-direction: column; gap: 2px; }
+
+    /* Card */
+    .event-card {
+      background: var(--roast);
+      border: 1px solid rgba(201,139,58,.1);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color .3s var(--ease);
+    }
+    .event-card.open { border-color: rgba(201,139,58,.28); }
+
+    /* Header row (the clickable part) */
+    .event-card-header {
+      display: flex; align-items: center; gap: 0;
+      width: 100%; padding: 0; cursor: none;
+      transition: background .25s;
+    }
+    .event-card:hover .event-card-header { background: rgba(201,139,58,.03); }
+
+    /* Date badge */
+    .event-date {
+      flex-shrink: 0;
+      width: 88px; min-height: 88px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-right: 1px solid rgba(201,139,58,.12);
+      padding: 1.5rem 1rem;
+      gap: .15rem;
+    }
+    .event-day {
+      font-family: var(--serif); font-size: 2.8rem; font-weight: 300;
+      color: var(--amber); line-height: 1;
+    }
+    .event-month {
+      font-size: .6rem; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Info block */
+    .event-info {
+      flex: 1; padding: 1.6rem 2rem; text-align: left;
+    }
+    .event-type-badge {
+      display: inline-block; margin-bottom: .6rem;
+      background: rgba(179,78,40,.15); color: var(--terracotta);
+      font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
+      padding: .25rem .75rem; border-radius: 2px;
+      border: 1px solid rgba(179,78,40,.2);
+    }
+    .event-title {
+      font-family: var(--serif); font-size: 1.6rem; font-weight: 400;
+      color: var(--cream); line-height: 1.2;
+    }
+    .event-meta {
+      display: flex; flex-wrap: wrap; gap: .5rem 1.5rem;
+      margin-top: .65rem;
+    }
+    .event-meta-item {
+      font-size: .78rem; color: var(--muted);
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .event-meta-item span { color: rgba(245,234,216,.45); font-size: .72rem; }
+
+    /* Toggle button */
+    .event-toggle {
+      flex-shrink: 0;
+      width: 40px; height: 40px; margin-right: 1.8rem;
+      border: 1px solid rgba(201,139,58,.2); border-radius: 50%;
+      display: grid; place-items: center;
+      color: var(--amber); font-size: 1.1rem; line-height: 1;
+      transition: transform .4s var(--ease), background .25s, border-color .25s;
+    }
+    .event-card.open .event-toggle {
+      transform: rotate(45deg);
+      background: rgba(201,139,58,.1); border-color: var(--amber);
+    }
+
+    /* Expandable body */
+    .event-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .55s var(--ease);
+    }
+    .event-body-inner {
+      padding: 1.6rem 2rem 2rem 7rem; /* aligns with event-info */
+      border-top: 1px solid rgba(201,139,58,.1);
+    }
+    .event-body-desc {
+      font-size: .95rem; color: rgba(245,234,216,.65);
+      line-height: 1.8; max-width: 580px;
+    }
+    .event-body-footer {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-top: 1.4rem; flex-wrap: wrap;
+    }
+    .event-spots {
+      font-size: .72rem; letter-spacing: .12em;
+      color: var(--amber); display: flex; align-items: center; gap: .4rem;
+    }
+    .event-spots::before {
+      content: ''; display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--amber);
+    }
+    .event-reserve {
+      font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--terracotta); border: 1px solid rgba(179,78,40,.35);
+      padding: .45rem 1.1rem; border-radius: 2px;
+      transition: background .25s, border-color .25s;
+    }
+    .event-reserve:hover { background: rgba(179,78,40,.12); border-color: var(--terracotta); }
+
+    /* ══ FIND US ══════════════════════════════════════════════════════ */
+    #contact {
+      background: var(--roast);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0; min-height: 620px; padding: 0;
+    }
+    .contact-info { padding: var(--gap) 6vw var(--gap) 5vw; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+    .contact-detail { display: flex; align-items: flex-start; gap: 1.2rem; margin-bottom: 1.8rem; }
+    .contact-icon {
+      width: 38px; height: 38px; flex-shrink: 0;
+      border: 1px solid rgba(201,139,58,.3); border-radius: 2px;
+      display: grid; place-items: center; color: var(--amber); font-size: 1rem;
+    }
+    .contact-label { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: .25rem; }
+    .contact-value { font-family: var(--serif); font-size: 1.2rem; color: var(--cream); }
+    .contact-social { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .social-pill {
+      border: 1px solid rgba(201,139,58,.25); color: var(--amber);
+      padding: .55rem 1.4rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+      border-radius: 2px; transition: background .25s, border-color .25s;
+    }
+    .social-pill:hover { background: rgba(201,139,58,.12); border-color: var(--amber); }
+    .contact-map { position: relative; overflow: hidden; }
+    .contact-map iframe { width: 100%; height: 100%; border: none; filter: grayscale(85%) sepia(25%) brightness(.7); }
+    .map-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(38,20,9,.35) 0%, transparent 40%); pointer-events: none; }
+
+    /* ══ FOOTER ══════════════════════════════════════════════════════ */
+    footer {
+      background: var(--espresso);
+      border-top: 1px solid rgba(201,139,58,.1);
+      padding: 2.5rem 5vw;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo { font-family: var(--serif); font-size: 1.1rem; }
+    .footer-logo em { color: var(--amber); font-style: italic; }
+    .footer-copy { font-size: .72rem; color: var(--muted); }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a { font-size: .7rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); transition: color .2s; }
+    .footer-links a:hover { color: var(--amber); }
+
+    /* ══ RESPONSIVE ══════════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .ig-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      #about { grid-template-columns: 1fr; }
+      .about-img-stack { height: 360px; margin-bottom: 4rem; }
+      .aimg-main { width: 68%; height: 250px; }
+      .aimg-accent { width: 48%; height: 160px; }
+      .about-quote { right: 0; bottom: 1rem; }
+      .menu-featured { grid-column: span 1; flex-direction: column; gap: 1.5rem; }
+      #contact { grid-template-columns: 1fr; }
+      .contact-map { height: 360px; }
+      .ig-grid { grid-template-columns: 1fr; }
+      nav .nav-links, nav .nav-cta { display: none; }
+    }
+    @media (max-width: 600px) {
+      .stats-row { gap: 1rem; }
+      .event-row-btn { grid-template-columns: 60px 1fr auto; gap: 1.2rem; }
+      .event-body { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- Progress -->
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Drupe <em>&</em> Stuff</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#contact">Find Us</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Visit Us</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="deco-ring dr-1"></div>
+  <div class="deco-ring dr-2"></div>
+  <div class="deco-ring dr-3"></div>
+
+  <div class="hero-cup-wrap">
+    <div class="hcup">
+      <div class="hcup-body">
+        <div class="hcup-steam">
+          <div class="steam"></div>
+          <div class="steam"></div>
+          <div class="steam"></div>
+        </div>
+        <div class="hcup-liquid"></div>
+        <div class="hcup-handle"></div>
+      </div>
+      <div class="hcup-saucer"></div>
+    </div>
+  </div>
+
+  <div class="hero-content" style="position:relative;z-index:2;max-width:780px;">
+    <div class="hero-eyebrow" id="hero-eyebrow">Specialty Coffee · Bahçelievler, Ankara</div>
+    <h1 class="hero-title" id="hero-title">
+      <span class="line"><span class="line-inner">Where every</span></span>
+      <span class="line"><span class="line-inner">cup <em>tells</em> a</span></span>
+      <span class="line"><span class="line-inner">story</span></span>
+    </h1>
+    <p class="hero-sub" id="hero-sub">
+      Third-wave specialty coffee, handcrafted desserts, and the warmest corner in Bahçeli — tucked on a quiet side street, open nightly until midnight.
+    </p>
+    <div class="hero-actions" id="hero-actions">
+      <a href="#menu" class="btn-primary">Explore the Menu</a>
+      <a href="#events" class="btn-ghost">Coffee Workshops</a>
+    </div>
+  </div>
+
+  <div class="hero-meta" id="hero-meta">
+    <span class="hero-meta-item">Est. Bahçelievler · Çankaya</span>
+    <div class="hero-scroll-line">
+      <div class="scroll-anim-line"></div>
+      Scroll to explore
+    </div>
+    <span class="hero-meta-item">Daily 11:30 — 00:00</span>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker-inner">
+    <span class="ticker-item">Specialty Coffee</span>
+    <span class="ticker-item">Bahçelievler</span>
+    <span class="ticker-item">Japanese Filter</span>
+    <span class="ticker-item">Lotus Cheesecake</span>
+    <span class="ticker-item">Sensory Workshops</span>
+    <span class="ticker-item">Open Until Midnight</span>
+    <span class="ticker-item">Third Wave</span>
+    <span class="ticker-item">Ankara</span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">Specialty Coffee</span>
+    <span class="ticker-item">Bahçelievler</span>
+    <span class="ticker-item">Japanese Filter</span>
+    <span class="ticker-item">Lotus Cheesecake</span>
+    <span class="ticker-item">Sensory Workshops</span>
+    <span class="ticker-item">Open Until Midnight</span>
+    <span class="ticker-item">Third Wave</span>
+    <span class="ticker-item">Ankara</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-img-stack reveal-left">
+    <div class="aimg aimg-accent">
+      <div class="aimg-icon">☕</div>
+      <span class="aimg-label">Interior</span>
+    </div>
+    <div class="aimg aimg-main">
+      <div class="aimg-icon">✦</div>
+      <span class="aimg-label">Espresso Bar · Bahçelievler</span>
+    </div>
+    <div class="about-quote">
+      <p>"Coffee" is not the answer, it's the question. "Yes" is the answer.</p>
+      <cite>— @drupe_coffee</cite>
+    </div>
+  </div>
+
+  <div class="about-text">
+    <span class="section-tag reveal-up">Our Story</span>
+    <h2 class="section-heading reveal-up" style="transition-delay:.1s">A neighborhood gem,<br><em>quietly</em> exceptional</h2>
+    <div class="divider reveal-up" style="transition-delay:.2s"></div>
+    <p class="reveal-up" style="transition-delay:.3s">Drupe Coffee & Stuff was born from a simple belief: great coffee deserves a great home. Nestled on a calm side street in Bahçelievler, we built a space where the craft speaks for itself.</p>
+    <p class="reveal-up" style="transition-delay:.4s">We source coffees from across the world — Ethiopia, Colombia, Japan — and prepare each cup with the precision and care it deserves. Our team knows their craft. Order with confidence.</p>
+    <p class="reveal-up" style="transition-delay:.5s">Whether you're here for an hour or the whole evening, there's something waiting: a proper Japanese cold brew, a fresh Lotus cheesecake, or a warm seat by the heater on a cold Ankara night.</p>
+    <div class="stats-row">
+      <div class="reveal-up" style="transition-delay:.6s">
+        <div class="stat-num" data-count="3">0</div>
+        <div class="stat-label">Wave Coffee</div>
+      </div>
+      <div class="reveal-up" style="transition-delay:.7s">
+        <div class="stat-num" data-count="12">0</div>
+        <div class="stat-label">Origins Served</div>
+      </div>
+      <div class="reveal-up" style="transition-delay:.8s">
+        <div class="stat-num">4.7★</div>
+        <div class="stat-label">Google Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header">
+    <span class="section-tag reveal-up">What We Serve</span>
+    <h2 class="section-heading reveal-up" style="transition-delay:.1s">The <em>menu</em></h2>
+    <div class="divider reveal-up" style="transition-delay:.2s"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="menu-tabs reveal-up" style="transition-delay:.3s">
+    <button class="tab-btn active" data-tab="espresso">Espresso</button>
+    <button class="tab-btn" data-tab="filter">Filter & Cold</button>
+    <button class="tab-btn" data-tab="desserts">Desserts</button>
+    <button class="tab-btn" data-tab="all">All</button>
+  </div>
+
+  <!-- Espresso panel -->
+  <div class="menu-panel active" id="tab-espresso">
+    <div class="menu-item menu-featured reveal-up">
+      <div class="menu-featured-badge">House<br>Fav.</div>
+      <div>
+        <div class="menu-cat">Signature</div>
+        <div class="menu-name">Salted Caramel Latte</div>
+        <div class="menu-desc">Our most-loved creation. Single-origin espresso, velvety steamed milk, and a house-made salted caramel that strikes every note.</div>
+        <div class="menu-price">₺ 140</div>
+      </div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Espresso</div>
+      <div class="menu-name">Single Origin Espresso</div>
+      <div class="menu-desc">Rotating origins — ask your barista what's on the bar today.</div>
+      <div class="menu-price">₺ 100</div>
+    </div>
+    <div class="menu-item reveal-up" style="transition-delay:.1s">
+      <div class="menu-cat">Classic</div>
+      <div class="menu-name">Flat White</div>
+      <div class="menu-desc">A precise ratio of double ristretto and microfoam. Simple, satisfying.</div>
+      <div class="menu-price">₺ 105</div>
+    </div>
+    <div class="menu-item reveal-up" style="transition-delay:.2s">
+      <div class="menu-cat">Milk-Based</div>
+      <div class="menu-name">Cappuccino</div>
+      <div class="menu-desc">Perfectly balanced espresso, steamed milk, and a thick velvety foam.</div>
+      <div class="menu-price">₺ 110</div>
+    </div>
+  </div>
+
+  <!-- Filter panel -->
+  <div class="menu-panel" id="tab-filter">
+    <div class="menu-item menu-featured reveal-up">
+      <div class="menu-featured-badge">Staff<br>Pick</div>
+      <div>
+        <div class="menu-cat">Pour Over</div>
+        <div class="menu-name">Japanese Brewed Coffee</div>
+        <div class="menu-desc">Slow, deliberate, extraordinary. Inspired by Tokyo's meticulous filter culture — each pour is a meditation.</div>
+        <div class="menu-price">₺ 160</div>
+      </div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Cold</div>
+      <div class="menu-name">Cold Brew</div>
+      <div class="menu-desc">Steeped 18 hours. Smooth, chocolatey, effortless.</div>
+      <div class="menu-price">₺ 120</div>
+    </div>
+    <div class="menu-item reveal-up" style="transition-delay:.1s">
+      <div class="menu-cat">Cold</div>
+      <div class="menu-name">Nitro Brew Coffee</div>
+      <div class="menu-desc">Cold brew infused with nitrogen. Creamy, cascading, beautiful.</div>
+      <div class="menu-price">₺ 135</div>
+    </div>
+  </div>
+
+  <!-- Desserts panel -->
+  <div class="menu-panel" id="tab-desserts">
+    <div class="menu-item menu-featured reveal-up">
+      <div class="menu-featured-badge">Must<br>Try</div>
+      <div>
+        <div class="menu-cat">Dessert</div>
+        <div class="menu-name">Lotus Cheesecake</div>
+        <div class="menu-desc">Biscoff biscuit base, silky cream cheese filling, and crushed Lotus crumble. Made fresh every morning. Our most photographed dish.</div>
+        <div class="menu-price">₺ 130</div>
+      </div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Daily</div>
+      <div class="menu-name">Daily Pastry</div>
+      <div class="menu-desc">Our selection changes every day. Always made with real, natural ingredients. Ask what's fresh.</div>
+      <div class="menu-price">₺ 110+</div>
+    </div>
+    <div class="menu-item reveal-up" style="transition-delay:.1s">
+      <div class="menu-cat">Cake</div>
+      <div class="menu-name">Milk Caramel Cheesecake</div>
+      <div class="menu-desc">A local favourite — silky cheesecake with a rich milk caramel drizzle. Worth every bite.</div>
+      <div class="menu-price">₺ 130</div>
+    </div>
+  </div>
+
+  <!-- All panel -->
+  <div class="menu-panel" id="tab-all">
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Signature</div>
+      <div class="menu-name">Salted Caramel Latte</div>
+      <div class="menu-price">₺ 140</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Pour Over</div>
+      <div class="menu-name">Japanese Brewed Coffee</div>
+      <div class="menu-price">₺ 160</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Espresso</div>
+      <div class="menu-name">Single Origin Espresso</div>
+      <div class="menu-price">₺ 100</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Cold</div>
+      <div class="menu-name">Nitro Brew Coffee</div>
+      <div class="menu-price">₺ 135</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Cold</div>
+      <div class="menu-name">Cold Brew</div>
+      <div class="menu-price">₺ 120</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Milk-Based</div>
+      <div class="menu-name">Flat White</div>
+      <div class="menu-price">₺ 105</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Dessert</div>
+      <div class="menu-name">Lotus Cheesecake</div>
+      <div class="menu-price">₺ 130</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Dessert</div>
+      <div class="menu-name">Milk Caramel Cheesecake</div>
+      <div class="menu-price">₺ 130</div>
+    </div>
+    <div class="menu-item reveal-up">
+      <div class="menu-cat">Daily</div>
+      <div class="menu-name">Daily Pastry</div>
+      <div class="menu-price">₺ 110+</div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY (Real Instagram Embeds + Tiles) -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div>
+      <span class="section-tag reveal-up">From Our Instagram</span>
+      <h2 class="section-heading reveal-up" style="transition-delay:.1s">The <em>space</em></h2>
+    </div>
+    <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="btn-ghost reveal-up" style="transition-delay:.2s">@drupe_coffee ↗</a>
+  </div>
+
+  <!-- 3-column grid: 3 real Instagram embeds + 3 atmosphere tiles -->
+  <div class="ig-grid">
+
+    <!-- Real Instagram Embed 1 -->
+    <div class="ig-cell">
+      <blockquote
+        class="instagram-media"
+        data-instgrm-captioned
+        data-instgrm-permalink="https://www.instagram.com/drupe_coffee/reel/DDee3OEoaaD/"
+        data-instgrm-version="14"
+        style="background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,.5),0 1px 10px 0 rgba(0,0,0,.15);margin:1px;max-width:100%;min-width:326px;padding:0;width:99.375%;">
+        <div style="padding:16px;">
+          <a href="https://www.instagram.com/drupe_coffee/reel/DDee3OEoaaD/" style="background:#FFFFFF;line-height:0;padding:0;text-align:center;text-decoration:none;width:100%;" target="_blank" rel="noopener">
+            <div style="display:flex;flex-direction:row;align-items:center;">
+              <div style="background-color:#F4F4F4;border-radius:50%;flex-grow:0;height:40px;margin-right:14px;width:40px;"></div>
+              <div style="display:flex;flex-direction:column;flex-grow:1;justify-content:center;">
+                <div style="background-color:#F4F4F4;border-radius:4px;flex-grow:0;height:14px;margin-bottom:6px;width:100px;"></div>
+                <div style="background-color:#F4F4F4;border-radius:4px;flex-grow:0;height:14px;width:60px;"></div>
+              </div>
+            </div>
+            <div style="padding:19% 0;"></div>
+            <div style="display:block;height:50px;margin:0 auto 12px;width:50px;">
+              <svg width="50px" height="50px" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g transform="translate(-511.000000, -20.000000)" fill="#000"><g><path d="M556.869,30.41 C554.814,30.41 553.148,32.076 553.148,34.131 C553.148,36.186 554.814,37.852 556.869,37.852 C558.924,37.852 560.59,36.186 560.59,34.131 C560.59,32.076 558.924,30.41 556.869,30.41 M541,60.657 C535.114,60.657 530.342,55.887 530.342,50 C530.342,44.114 535.114,39.342 541,39.342 C546.887,39.342 551.658,44.114 551.658,50 C551.658,55.887 546.887,60.657 541,60.657 M541,33.886 C532.1,33.886 524.886,41.1 524.886,50 C524.886,58.899 532.1,66.113 541,66.113 C549.9,66.113 557.115,58.899 557.115,50 C557.115,41.1 549.9,33.886 541,33.886 M565.378,62.101 C565.244,65.022 564.756,66.606 564.346,67.663 C563.803,69.06 563.154,70.057 562.106,71.106 C561.058,72.155 560.06,72.803 558.662,73.347 C557.607,73.757 556.021,74.244 553.102,74.378 C549.944,74.521 548.997,74.552 541,74.552 C533.003,74.552 532.056,74.521 528.898,74.378 C525.979,74.244 524.393,73.757 523.338,73.347 C521.94,72.803 520.942,72.155 519.894,71.106 C518.846,70.057 518.197,69.06 517.654,67.663 C517.244,66.606 516.755,65.022 516.623,62.101 C516.479,58.943 516.448,57.996 516.448,50 C516.448,42.003 516.479,41.056 516.623,37.899 C516.755,34.978 517.244,33.391 517.654,32.338 C518.197,30.938 518.846,29.942 519.894,28.894 C520.942,27.846 521.94,27.196 523.338,26.654 C524.393,26.244 525.979,25.756 528.898,25.623 C532.057,25.479 533.004,25.448 541,25.448 C548.997,25.448 549.943,25.479 553.102,25.623 C556.021,25.756 557.607,26.244 558.662,26.654 C560.06,27.196 561.058,27.846 562.106,28.894 C563.154,29.942 563.803,30.938 564.346,32.338 C564.756,33.391 565.244,34.978 565.378,37.899 C565.522,41.056 565.552,42.003 565.552,50 C565.552,57.996 565.522,58.943 565.378,62.101 M570.82,37.631 C570.674,34.438 570.167,32.258 569.425,30.349 C568.659,28.377 567.633,26.702 565.965,25.035 C564.297,23.368 562.623,22.342 560.652,21.575 C558.743,20.834 556.562,20.326 553.369,20.18 C550.169,20.033 549.148,20 541,20 C532.853,20 531.831,20.033 528.631,20.18 C525.438,20.326 523.257,20.834 521.349,21.575 C519.376,22.342 517.703,23.368 516.035,25.035 C514.368,26.702 513.342,28.377 512.574,30.349 C511.834,32.258 511.326,34.438 511.181,37.631 C511.035,40.831 511,41.851 511,50 C511,58.147 511.035,59.17 511.181,62.369 C511.326,65.562 511.834,67.743 512.574,69.651 C513.342,71.625 514.368,73.296 516.035,74.965 C517.703,76.634 519.376,77.658 521.349,78.425 C523.257,79.167 525.438,79.673 528.631,79.82 C531.831,79.965 532.853,80.001 541,80.001 C549.148,80.001 550.169,79.965 553.369,79.82 C556.562,79.673 558.743,79.167 560.652,78.425 C562.623,77.658 564.297,76.634 565.965,74.965 C567.633,73.296 568.659,71.625 569.425,69.651 C570.167,67.743 570.674,65.562 570.82,62.369 C570.966,59.17 571,58.147 571,50 C571,41.851 570.966,40.831 570.82,37.631"/></g></g></g></svg>
+            </div>
+            <div style="padding-top:8px;"><div style="color:#3897f0;font-family:Arial,sans-serif;font-size:14px;font-style:normal;font-weight:550;line-height:18px;">View this post on Instagram</div></div>
+          </a>
+        </div>
+      </blockquote>
+    </div>
+
+    <!-- Atmosphere tile 1 -->
+    <div class="ig-tile gt-a">
+      <div class="ig-tile-icon">☕</div>
+      <span class="ig-tile-label">Espresso Bar</span>
+    </div>
+
+    <!-- Real Instagram Embed 2 -->
+    <div class="ig-cell">
+      <blockquote
+        class="instagram-media"
+        data-instgrm-captioned
+        data-instgrm-permalink="https://www.instagram.com/reel/Cy-44MkIOVO/"
+        data-instgrm-version="14"
+        style="background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,.5),0 1px 10px 0 rgba(0,0,0,.15);margin:1px;max-width:100%;min-width:326px;padding:0;width:99.375%;">
+        <div style="padding:16px;">
+          <a href="https://www.instagram.com/reel/Cy-44MkIOVO/" style="background:#FFFFFF;line-height:0;padding:0;text-align:center;text-decoration:none;width:100%;" target="_blank" rel="noopener">
+            <div style="display:flex;flex-direction:row;align-items:center;">
+              <div style="background-color:#F4F4F4;border-radius:50%;flex-grow:0;height:40px;margin-right:14px;width:40px;"></div>
+              <div style="display:flex;flex-direction:column;flex-grow:1;justify-content:center;">
+                <div style="background-color:#F4F4F4;border-radius:4px;flex-grow:0;height:14px;margin-bottom:6px;width:100px;"></div>
+                <div style="background-color:#F4F4F4;border-radius:4px;flex-grow:0;height:14px;width:60px;"></div>
+              </div>
+            </div>
+            <div style="padding:19% 0;"></div>
+            <div style="display:block;height:50px;margin:0 auto 12px;width:50px;">
+              <svg width="50px" height="50px" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g transform="translate(-511.000000, -20.000000)" fill="#000"><g><path d="M556.869,30.41 C554.814,30.41 553.148,32.076 553.148,34.131 C553.148,36.186 554.814,37.852 556.869,37.852 C558.924,37.852 560.59,36.186 560.59,34.131 C560.59,32.076 558.924,30.41 556.869,30.41 M541,60.657 C535.114,60.657 530.342,55.887 530.342,50 C530.342,44.114 535.114,39.342 541,39.342 C546.887,39.342 551.658,44.114 551.658,50 C551.658,55.887 546.887,60.657 541,60.657 M541,33.886 C532.1,33.886 524.886,41.1 524.886,50 C524.886,58.899 532.1,66.113 541,66.113 C549.9,66.113 557.115,58.899 557.115,50 C557.115,41.1 549.9,33.886 541,33.886 M565.378,62.101 C565.244,65.022 564.756,66.606 564.346,67.663 C563.803,69.06 563.154,70.057 562.106,71.106 C561.058,72.155 560.06,72.803 558.662,73.347 C557.607,73.757 556.021,74.244 553.102,74.378 C549.944,74.521 548.997,74.552 541,74.552 C533.003,74.552 532.056,74.521 528.898,74.378 C525.979,74.244 524.393,73.757 523.338,73.347 C521.94,72.803 520.942,72.155 519.894,71.106 C518.846,70.057 518.197,69.06 517.654,67.663 C517.244,66.606 516.755,65.022 516.623,62.101 C516.479,58.943 516.448,57.996 516.448,50 C516.448,42.003 516.479,41.056 516.623,37.899 C516.755,34.978 517.244,33.391 517.654,32.338 C518.197,30.938 518.846,29.942 519.894,28.894 C520.942,27.846 521.94,27.196 523.338,26.654 C524.393,26.244 525.979,25.756 528.898,25.623 C532.057,25.479 533.004,25.448 541,25.448 C548.997,25.448 549.943,25.479 553.102,25.623 C556.021,25.756 557.607,26.244 558.662,26.654 C560.06,27.196 561.058,27.846 562.106,28.894 C563.154,29.942 563.803,30.938 564.346,32.338 C564.756,33.391 565.244,34.978 565.378,37.899 C565.522,41.056 565.552,42.003 565.552,50 C565.552,57.996 565.522,58.943 565.378,62.101 M570.82,37.631 C570.674,34.438 570.167,32.258 569.425,30.349 C568.659,28.377 567.633,26.702 565.965,25.035 C564.297,23.368 562.623,22.342 560.652,21.575 C558.743,20.834 556.562,20.326 553.369,20.18 C550.169,20.033 549.148,20 541,20 C532.853,20 531.831,20.033 528.631,20.18 C525.438,20.326 523.257,20.834 521.349,21.575 C519.376,22.342 517.703,23.368 516.035,25.035 C514.368,26.702 513.342,28.377 512.574,30.349 C511.834,32.258 511.326,34.438 511.181,37.631 C511.035,40.831 511,41.851 511,50 C511,58.147 511.035,59.17 511.181,62.369 C511.326,65.562 511.834,67.743 512.574,69.651 C513.342,71.625 514.368,73.296 516.035,74.965 C517.703,76.634 519.376,77.658 521.349,78.425 C523.257,79.167 525.438,79.673 528.631,79.82 C531.831,79.965 532.853,80.001 541,80.001 C549.148,80.001 550.169,79.965 553.369,79.82 C556.562,79.673 558.743,79.167 560.652,78.425 C562.623,77.658 564.297,76.634 565.965,74.965 C567.633,73.296 568.659,71.625 569.425,69.651 C570.167,67.743 570.674,65.562 570.82,62.369 C570.966,59.17 571,58.147 571,50 C571,41.851 570.966,40.831 570.82,37.631"/></g></g></g></svg>
+            </div>
+            <div style="padding-top:8px;"><div style="color:#3897f0;font-family:Arial,sans-serif;font-size:14px;font-style:normal;font-weight:550;line-height:18px;">View this post on Instagram</div></div>
+          </a>
+        </div>
+      </blockquote>
+    </div>
+
+    <!-- Atmosphere tile 2 -->
+    <div class="ig-tile gt-b">
+      <div class="ig-tile-icon">🍰</div>
+      <span class="ig-tile-label">Fresh Desserts</span>
+    </div>
+
+    <!-- Real Instagram Embed 3 -->
+    <div class="ig-cell">
+      <blockquote
+        class="instagram-media"
+        data-instgrm-captioned
+        data-instgrm-permalink="https://www.instagram.com/reel/Cc5gve3oRqU/"
+        data-instgrm-version="14"
+        style="background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,.5),0 1px 10px 0 rgba(0,0,0,.15);margin:1px;max-width:100%;min-width:326px;padding:0;width:99.375%;">
+        <div style="padding:16px;">
+          <a href="https://www.instagram.com/reel/Cc5gve3oRqU/" style="background:#FFFFFF;line-height:0;padding:0;text-align:center;text-decoration:none;width:100%;" target="_blank" rel="noopener">
+            <div style="display:flex;flex-direction:row;align-items:center;">
+              <div style="background-color:#F4F4F4;border-radius:50%;flex-grow:0;height:40px;margin-right:14px;width:40px;"></div>
+              <div style="display:flex;flex-direction:column;flex-grow:1;justify-content:center;">
+                <div style="background-color:#F4F4F4;border-radius:4px;flex-grow:0;height:14px;margin-bottom:6px;width:100px;"></div>
+                <div style="background-color:#F4F4F4;border-radius:4px;flex-grow:0;height:14px;width:60px;"></div>
+              </div>
+            </div>
+            <div style="padding:19% 0;"></div>
+            <div style="display:block;height:50px;margin:0 auto 12px;width:50px;">
+              <svg width="50px" height="50px" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g transform="translate(-511.000000, -20.000000)" fill="#000"><g><path d="M556.869,30.41 C554.814,30.41 553.148,32.076 553.148,34.131 C553.148,36.186 554.814,37.852 556.869,37.852 C558.924,37.852 560.59,36.186 560.59,34.131 C560.59,32.076 558.924,30.41 556.869,30.41 M541,60.657 C535.114,60.657 530.342,55.887 530.342,50 C530.342,44.114 535.114,39.342 541,39.342 C546.887,39.342 551.658,44.114 551.658,50 C551.658,55.887 546.887,60.657 541,60.657 M541,33.886 C532.1,33.886 524.886,41.1 524.886,50 C524.886,58.899 532.1,66.113 541,66.113 C549.9,66.113 557.115,58.899 557.115,50 C557.115,41.1 549.9,33.886 541,33.886 M565.378,62.101 C565.244,65.022 564.756,66.606 564.346,67.663 C563.803,69.06 563.154,70.057 562.106,71.106 C561.058,72.155 560.06,72.803 558.662,73.347 C557.607,73.757 556.021,74.244 553.102,74.378 C549.944,74.521 548.997,74.552 541,74.552 C533.003,74.552 532.056,74.521 528.898,74.378 C525.979,74.244 524.393,73.757 523.338,73.347 C521.94,72.803 520.942,72.155 519.894,71.106 C518.846,70.057 518.197,69.06 517.654,67.663 C517.244,66.606 516.755,65.022 516.623,62.101 C516.479,58.943 516.448,57.996 516.448,50 C516.448,42.003 516.479,41.056 516.623,37.899 C516.755,34.978 517.244,33.391 517.654,32.338 C518.197,30.938 518.846,29.942 519.894,28.894 C520.942,27.846 521.94,27.196 523.338,26.654 C524.393,26.244 525.979,25.756 528.898,25.623 C532.057,25.479 533.004,25.448 541,25.448 C548.997,25.448 549.943,25.479 553.102,25.623 C556.021,25.756 557.607,26.244 558.662,26.654 C560.06,27.196 561.058,27.846 562.106,28.894 C563.154,29.942 563.803,30.938 564.346,32.338 C564.756,33.391 565.244,34.978 565.378,37.899 C565.522,41.056 565.552,42.003 565.552,50 C565.552,57.996 565.522,58.943 565.378,62.101 M570.82,37.631 C570.674,34.438 570.167,32.258 569.425,30.349 C568.659,28.377 567.633,26.702 565.965,25.035 C564.297,23.368 562.623,22.342 560.652,21.575 C558.743,20.834 556.562,20.326 553.369,20.18 C550.169,20.033 549.148,20 541,20 C532.853,20 531.831,20.033 528.631,20.18 C525.438,20.326 523.257,20.834 521.349,21.575 C519.376,22.342 517.703,23.368 516.035,25.035 C514.368,26.702 513.342,28.377 512.574,30.349 C511.834,32.258 511.326,34.438 511.181,37.631 C511.035,40.831 511,41.851 511,50 C511,58.147 511.035,59.17 511.181,62.369 C511.326,65.562 511.834,67.743 512.574,69.651 C513.342,71.625 514.368,73.296 516.035,74.965 C517.703,76.634 519.376,77.658 521.349,78.425 C523.257,79.167 525.438,79.673 528.631,79.82 C531.831,79.965 532.853,80.001 541,80.001 C549.148,80.001 550.169,79.965 553.369,79.82 C556.562,79.673 558.743,79.167 560.652,78.425 C562.623,77.658 564.297,76.634 565.965,74.965 C567.633,73.296 568.659,71.625 569.425,69.651 C570.167,67.743 570.674,65.562 570.82,62.369 C570.966,59.17 571,58.147 571,50 C571,41.851 570.966,40.831 570.82,37.631"/></g></g></g></svg>
+            </div>
+            <div style="padding-top:8px;"><div style="color:#3897f0;font-family:Arial,sans-serif;font-size:14px;font-style:normal;font-weight:550;line-height:18px;">View this post on Instagram</div></div>
+          </a>
+        </div>
+      </blockquote>
+    </div>
+
+    <!-- Atmosphere tile 3 -->
+    <div class="ig-tile gt-c">
+      <div class="ig-tile-icon">✦</div>
+      <span class="ig-tile-label">Evening Light</span>
+    </div>
+
+  </div>
+
+  <!-- Swiper horizontal strip -->
+  <div class="gallery-swiper-wrap">
+    <div class="swiper" id="gallerySwiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide"><div class="swiper-tile st-1"><div class="swiper-tile-icon">☕</div><span class="swiper-tile-label">Morning Pour</span></div></div>
+        <div class="swiper-slide"><div class="swiper-tile st-2"><div class="swiper-tile-icon">🌿</div><span class="swiper-tile-label">The Counter</span></div></div>
+        <div class="swiper-slide"><div class="swiper-tile st-3"><div class="swiper-tile-icon">✦</div><span class="swiper-tile-label">Warm Light</span></div></div>
+        <div class="swiper-slide"><div class="swiper-tile st-4"><div class="swiper-tile-icon">🍰</div><span class="swiper-tile-label">Lotus Cake</span></div></div>
+        <div class="swiper-slide"><div class="swiper-tile st-5"><div class="swiper-tile-icon">☕</div><span class="swiper-tile-label">Outdoor Seats</span></div></div>
+        <div class="swiper-slide"><div class="swiper-tile st-1"><div class="swiper-tile-icon">✦</div><span class="swiper-tile-label">Side Street</span></div></div>
+      </div>
+    </div>
+    <div class="swiper-btns">
+      <button class="sw-btn" id="sw-prev">←</button>
+      <button class="sw-btn" id="sw-next">→</button>
+      <span class="sw-fraction" id="sw-fraction">1 / 6</span>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="events-wrap">
+    <span class="section-tag reveal-up">Workshops & Events</span>
+    <h2 class="section-heading reveal-up" style="transition-delay:.1s">Learn the <em>craft</em></h2>
+    <div class="divider reveal-up" style="transition-delay:.2s"></div>
+    <p class="events-intro reveal-up" style="transition-delay:.3s">
+      Coffee is best enjoyed when understood. Join our sensory workshops and walk away with a deeper appreciation for what's in your cup.
+    </p>
+
+    <div class="event-list reveal-up" style="transition-delay:.4s">
+
+      <!-- Event 1 -->
+      <div class="event-card">
+        <button class="event-card-header" aria-expanded="false">
+          <div class="event-date">
+            <div class="event-day">22</div>
+            <div class="event-month">Mar</div>
+          </div>
+          <div class="event-info">
+            <span class="event-type-badge">Sensory Workshop</span>
+            <div class="event-title">Sensory Coffee Tasting</div>
+            <div class="event-meta">
+              <span class="event-meta-item"><span>📅</span> Saturday</span>
+              <span class="event-meta-item"><span>🕑</span> 14:00 — 16:00</span>
+              <span class="event-meta-item"><span>👥</span> Max 12 guests</span>
+            </div>
+          </div>
+          <div class="event-toggle">+</div>
+        </button>
+        <div class="event-body">
+          <div class="event-body-inner">
+            <p class="event-body-desc">Train your palate to identify the origin, processing method, and roast profile of different coffees. No experience needed — just curiosity. You'll taste 4 distinct cups, guided step by step, and leave with a tasting card to help you keep exploring at home.</p>
+            <div class="event-body-footer">
+              <span class="event-spots">6 spots remaining</span>
+              <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="event-reserve">Reserve via Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event 2 -->
+      <div class="event-card">
+        <button class="event-card-header" aria-expanded="false">
+          <div class="event-date">
+            <div class="event-day">05</div>
+            <div class="event-month">Apr</div>
+          </div>
+          <div class="event-info">
+            <span class="event-type-badge">Cupping Session</span>
+            <div class="event-title">Origins of Ethiopia</div>
+            <div class="event-meta">
+              <span class="event-meta-item"><span>📅</span> Saturday</span>
+              <span class="event-meta-item"><span>🕑</span> 15:00 — 17:00</span>
+              <span class="event-meta-item"><span>👥</span> Max 10 guests</span>
+            </div>
+          </div>
+          <div class="event-toggle">+</div>
+        </button>
+        <div class="event-body">
+          <div class="event-body-inner">
+            <p class="event-body-desc">A deep-dive into Ethiopian coffee — the birthplace of coffee culture. Explore the Yirgacheffe, Guji, and Sidamo regions through side-by-side cuppings, guided by our head barista. You'll understand how altitude, soil, and processing create dramatically different cups from the same country.</p>
+            <div class="event-body-footer">
+              <span class="event-spots">8 spots remaining</span>
+              <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="event-reserve">Reserve via Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event 3 -->
+      <div class="event-card">
+        <button class="event-card-header" aria-expanded="false">
+          <div class="event-date">
+            <div class="event-day">19</div>
+            <div class="event-month">Apr</div>
+          </div>
+          <div class="event-info">
+            <span class="event-type-badge">Masterclass</span>
+            <div class="event-title">Japanese Filter Methods</div>
+            <div class="event-meta">
+              <span class="event-meta-item"><span>📅</span> Saturday</span>
+              <span class="event-meta-item"><span>🕑</span> 13:00 — 15:30</span>
+              <span class="event-meta-item"><span>👥</span> Max 8 guests</span>
+            </div>
+          </div>
+          <div class="event-toggle">+</div>
+        </button>
+        <div class="event-body">
+          <div class="event-body-inner">
+            <p class="event-body-desc">Learn the Hario V60, Chemex, and Kalita Wave — the Japanese approach to filter coffee distilled into three techniques. You'll brew the same beans three different ways and taste how grind size, pour speed, and vessel shape transform the cup. Hands-on, guided, and deeply satisfying.</p>
+            <div class="event-body-footer">
+              <span class="event-spots">4 spots remaining</span>
+              <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="event-reserve">Reserve via Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event 4 -->
+      <div class="event-card">
+        <button class="event-card-header" aria-expanded="false">
+          <div class="event-date">
+            <div class="event-day">03</div>
+            <div class="event-month">May</div>
+          </div>
+          <div class="event-info">
+            <span class="event-type-badge">Tasting Event</span>
+            <div class="event-title">Coffee & Dessert Pairing</div>
+            <div class="event-meta">
+              <span class="event-meta-item"><span>📅</span> Sunday</span>
+              <span class="event-meta-item"><span>🕑</span> 14:00 — 16:00</span>
+              <span class="event-meta-item"><span>👥</span> Max 14 guests</span>
+            </div>
+          </div>
+          <div class="event-toggle">+</div>
+        </button>
+        <div class="event-body">
+          <div class="event-body-inner">
+            <p class="event-body-desc">Our baristas and pastry team come together for an afternoon of intentional pairings — 4 coffees, 4 desserts, each chosen to amplify the other. You'll explore how acidity, sweetness, and texture interact across the plate and the cup. A sensory experience that goes well beyond coffee.</p>
+            <div class="event-body-footer">
+              <span class="event-spots">10 spots remaining</span>
+              <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="event-reserve">Reserve via Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:3rem;" class="reveal-up">
+      <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="btn-primary">View All Events on Instagram</a>
+    </div>
+  </div>
+</section>
+
+<!-- FIND US -->
+<section id="contact" style="padding:0;">
+  <div class="contact-info">
+    <span class="section-tag reveal-up">Find Us</span>
+    <h2 class="section-heading reveal-up" style="transition-delay:.1s">Come <em>say</em><br>hello</h2>
+    <div class="divider reveal-up" style="transition-delay:.2s"></div>
+
+    <div class="contact-detail reveal-up" style="transition-delay:.3s">
+      <div class="contact-icon">📍</div>
+      <div>
+        <div class="contact-label">Address</div>
+        <div class="contact-value">Bahçelievler, 37. Sk. No:8<br>06490 Çankaya / Ankara</div>
+      </div>
+    </div>
+    <div class="contact-detail reveal-up" style="transition-delay:.4s">
+      <div class="contact-icon">🕐</div>
+      <div>
+        <div class="contact-label">Hours</div>
+        <div class="contact-value">Every Day · 11:30 — 00:00</div>
+      </div>
+    </div>
+    <div class="contact-detail reveal-up" style="transition-delay:.5s">
+      <div class="contact-icon">📞</div>
+      <div>
+        <div class="contact-label">Phone</div>
+        <div class="contact-value"><a href="tel:+905302634066" style="transition:color .2s">+90 530 263 40 66</a></div>
+      </div>
+    </div>
+    <div class="contact-detail reveal-up" style="transition-delay:.6s">
+      <div class="contact-icon">✉</div>
+      <div>
+        <div class="contact-label">Email</div>
+        <div class="contact-value"><a href="mailto:drupecoffee@gmail.com" style="transition:color .2s">drupecoffee@gmail.com</a></div>
+      </div>
+    </div>
+
+    <div class="contact-social reveal-up" style="transition-delay:.7s">
+      <a href="https://instagram.com/drupe_coffee" target="_blank" rel="noopener" class="social-pill">Instagram</a>
+      <a href="tel:+905302634066" class="social-pill">Call Us</a>
+      <a href="mailto:drupecoffee@gmail.com" class="social-pill">Email</a>
+    </div>
+  </div>
+
+  <div class="contact-map">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3059.8!2d32.8305!3d39.9018!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14d347b4d01a2c0f%3A0x1234!2sBah%C3%A7elievler%2C%2037.%20Sk.%20No%3A8%2C%2006490%20%C3%87ankaya%2FAnkara!5e0!3m2!1sen!2str!4v1"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+    <div class="map-overlay"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Drupe Coffee <em>&</em> Stuff</div>
+  <ul class="footer-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#contact">Find Us</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 Drupe Coffee & Stuff · Bahçelievler, Ankara</div>
+</footer>
+
+<!-- ── SCRIPTS ─────────────────────────────────────────────────────── -->
+
+<!-- Instagram Embed -->
+<script async src="https://www.instagram.com/embed.js"></script>
+
+<!-- Lenis Smooth Scroll -->
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+
+<!-- Swiper -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+/* ── Lenis smooth scroll ─────────────────────────────────────────── */
+const lenis = new Lenis({
+  duration: 1.4,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true,
+  wheelMultiplier: .85,
+});
+function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+requestAnimationFrame(raf);
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+gsap.ticker.lagSmoothing(0);
+
+/* ── GSAP + ScrollTrigger init ───────────────────────────────────── */
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── Progress bar ────────────────────────────────────────────────── */
+const progressBar = document.getElementById('progress');
+lenis.on('scroll', ({ progress }) => {
+  progressBar.style.width = (progress * 100) + '%';
+});
+
+/* ── Custom cursor ───────────────────────────────────────────────── */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animateCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  dot.style.left  = mx + 'px';
+  dot.style.top   = my + 'px';
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+document.querySelectorAll('a, button, .menu-item, .event-card, .ig-tile, .swiper-slide').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+document.addEventListener('mousedown', () => document.body.classList.add('clicking'));
+document.addEventListener('mouseup',   () => document.body.classList.remove('clicking'));
+
+/* ── Nav: scroll + hide/show ─────────────────────────────────────── */
+const nav = document.getElementById('nav');
+let lastScroll = 0;
+lenis.on('scroll', ({ scroll }) => {
+  nav.classList.toggle('scrolled', scroll > 60);
+  nav.classList.toggle('hidden', scroll > 300 && scroll > lastScroll);
+  lastScroll = scroll;
+});
+
+/* ── Active nav link ─────────────────────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('.nav-links a');
+const observer  = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+      });
+    }
+  });
+}, { threshold: .35 });
+sections.forEach(s => observer.observe(s));
+
+/* ── Hero entrance (GSAP) ────────────────────────────────────────── */
+const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+tl.to('#hero-eyebrow', { opacity: 1, y: 0, duration: .9, delay: .3 })
+  .to('.line-inner', { y: '0%', duration: 1, stagger: .12 }, '-=.6')
+  .to('#hero-sub',   { opacity: 1, y: 0, duration: .9 }, '-=.5')
+  .to('#hero-actions', { opacity: 1, y: 0, duration: .9 }, '-=.6')
+  .to('#hero-meta',    { opacity: 1, y: 0, duration: .8 }, '-=.5');
+
+/* ── Hero parallax ───────────────────────────────────────────────── */
+gsap.to('.hero-cup-wrap', {
+  y: -120,
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.5 }
+});
+gsap.to('.hero-bg', {
+  y: -60,
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 2 }
+});
+
+/* ── Scroll reveal ───────────────────────────────────────────────── */
+document.querySelectorAll('.reveal-up, .reveal-left').forEach((el, i) => {
+  ScrollTrigger.create({
+    trigger: el, start: 'top 88%',
+    onEnter: () => el.classList.add('visible'),
+  });
+});
+
+/* ── Count-up animation ──────────────────────────────────────────── */
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = parseInt(el.dataset.count);
+  ScrollTrigger.create({
+    trigger: el, start: 'top 85%',
+    onEnter: () => {
+      let start = 0;
+      const step = target / 40;
+      const suffix = el.dataset.count === '3' ? 'rd' : '+';
+      const timer = setInterval(() => {
+        start = Math.min(start + step, target);
+        el.textContent = Math.floor(start) + suffix;
+        if (start >= target) clearInterval(timer);
+      }, 30);
+    }
+  });
+});
+
+/* ── Menu tabs ───────────────────────────────────────────────────── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = 'tab-' + btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById(id);
+    panel.classList.add('active');
+    // re-reveal items
+    panel.querySelectorAll('.reveal-up').forEach(el => {
+      el.classList.remove('visible');
+      setTimeout(() => el.classList.add('visible'), 50);
+    });
+  });
+});
+
+/* ── Event accordion ─────────────────────────────────────────────── */
+document.querySelectorAll('.event-card').forEach(card => {
+  const btn  = card.querySelector('.event-card-header');
+  const body = card.querySelector('.event-body');
+  btn.addEventListener('click', () => {
+    const isOpen = card.classList.contains('open');
+    // close all
+    document.querySelectorAll('.event-card').forEach(c => {
+      c.classList.remove('open');
+      c.querySelector('.event-body').style.maxHeight = '0';
+      c.querySelector('.event-card-header').setAttribute('aria-expanded', 'false');
+    });
+    // open clicked if it was closed
+    if (!isOpen) {
+      card.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+/* ── Swiper gallery ──────────────────────────────────────────────── */
+const swiper = new Swiper('#gallerySwiper', {
+  slidesPerView: 'auto',
+  spaceBetween: 12,
+  freeMode: true,
+  grabCursor: false,
+  on: {
+    slideChange: function() {
+      document.getElementById('sw-fraction').textContent =
+        (this.activeIndex + 1) + ' / ' + this.slides.length;
+    }
+  }
+});
+document.getElementById('sw-prev').addEventListener('click', () => swiper.slidePrev(500));
+document.getElementById('sw-next').addEventListener('click', () => swiper.slideNext(500));
+
+/* ── Ticker pause on hover ───────────────────────────────────────── */
+const ticker = document.querySelector('.ticker-inner');
+document.querySelector('.ticker-wrap').addEventListener('mouseenter', () => {
+  ticker.style.animationPlayState = 'paused';
+});
+document.querySelector('.ticker-wrap').addEventListener('mouseleave', () => {
+  ticker.style.animationPlayState = 'running';
+});
+
+/* ── Anchor smooth scroll (lenis) ────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) lenis.scrollTo(target, { offset: -80, duration: 1.6 });
+  });
+});
+</script>
+</body>
+</html>
